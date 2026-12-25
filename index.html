@@ -111,6 +111,7 @@
     .btn-mint { background: var(--mint); }
     .btn-coral { background: var(--coral); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
+    .btn-purple { background: var(--purple); color: #222; }
     .btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 12px; box-shadow: var(--shadow-sm); }
     .btn-sm:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #222; }
 
@@ -204,6 +205,7 @@
     }
     .badge-blue { background: var(--blue); color: #fff; }
     .badge-mint { background: var(--mint); }
+    .badge-purple { background: var(--purple); color: #222; }
     .word-title {
       font-size: 2.1rem;
       font-weight: 900;
@@ -245,7 +247,7 @@
       margin-top: 10px;
     }
 
-    /* Quiz */
+    /* Quiz & Typing */
     .panel {
       background: #fff;
       border: var(--border);
@@ -277,6 +279,49 @@
       border: 2.5px solid var(--ink);
       border-radius: 14px;
       font-weight: 700;
+      display: none;
+    }
+
+    .typing-input-wrap {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .typing-input {
+      flex: 1;
+      min-width: 220px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: #FFFDF7;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .typing-input:focus {
+      background: #FFFFFF;
+      border-color: var(--blue);
+    }
+    .typing-input.correct {
+      background: #E7FFF7;
+      border-color: #059669;
+    }
+    .typing-input.wrong {
+      background: #FFE8EE;
+      border-color: var(--coral);
+    }
+    .hint-box {
+      background: #FFF9E6;
+      border: 2px dashed var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #444;
       display: none;
     }
 
@@ -353,6 +398,7 @@
 
   <div class="tabs">
     <button class="btn tab-btn active" data-tab="flashcard">🃏 Flashcard 3D</button>
+    <button class="btn tab-btn" data-tab="typing">⌨️ Gõ từ vựng</button>
     <button class="btn tab-btn" data-tab="quiz">🎯 Quiz Luyện tập</button>
     <button class="btn tab-btn" data-tab="list">📚 Danh sách từ</button>
     <button class="btn tab-btn" data-tab="add">➕ Thêm từ mới</button>
@@ -437,7 +483,48 @@
     </div>
   </section>
 
-  <!-- TAB 2: QUIZ -->
+  <!-- TAB 2: TYPING MODE -->
+  <section id="tab-typing" class="hidden">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="badge badge-purple" id="typeUnitBadge">Unit 1</span>
+          <span class="badge badge-mint" id="typePosBadge">adj</span>
+        </div>
+        <span class="stats-pill" id="typeScore">Đúng: 0 / 0</span>
+      </div>
+
+      <div class="quiz-q" id="typeMeaning">Đang tải nghĩa tiếng Việt...</div>
+      <div id="typeSubHint" style="font-size:0.9rem;font-weight:700;color:#555;margin-bottom:8px;"></div>
+
+      <div class="hint-box" id="typeHintBox"></div>
+
+      <form id="typingForm" autocomplete="off">
+        <div class="typing-input-wrap">
+          <input type="text" class="typing-input" id="typingInput" placeholder="Gõ từ / cụm từ tiếng Anh tương ứng..." />
+          <button type="submit" class="btn btn-mint" id="typeCheckBtn">✔️ Kiểm tra</button>
+        </div>
+      </form>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-sm btn-yellow" id="typeHintBtn">💡 Gợi ý chữ cái</button>
+        <button type="button" class="btn btn-sm btn-blue" id="typeSpeakBtn">🔊 Nghe phát âm</button>
+        <button type="button" class="btn btn-sm" id="typeRevealBtn">👀 Xem đáp án</button>
+      </div>
+
+      <div class="quiz-feedback" id="typeFeedback"></div>
+
+      <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-yellow" id="typeNextBtn">Từ tiếp theo ➡️</button>
+          <span class="stats-pill" id="typeCounter">0 / 0</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="typeResetScoreBtn">🔄 Đặt lại điểm</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: QUIZ -->
   <section id="tab-quiz" class="hidden">
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -454,17 +541,17 @@
     </div>
   </section>
 
-  <!-- TAB 3: LIST -->
+  <!-- TAB 4: LIST -->
   <section id="tab-list" class="hidden">
     <div class="list-wrap" id="listContainer"></div>
   </section>
 
-  <!-- TAB 4: ADD NEW WORD -->
+  <!-- TAB 5: ADD NEW WORD -->
   <section id="tab-add" class="hidden">
     <div class="panel">
       <h2 style="font-weight:900;margin-bottom:6px;">➕ Thêm từ vựng / mẫu câu mới</h2>
       <p style="font-size:0.88rem;color:#555;margin-bottom:10px;">
-        Mọi thay đổi đều tự động lưu song song vào <strong>localStorage</strong> và <strong>IndexedDB</strong> trên trình duyệt (tự giữ nguyên vị trí thẻ, bộ lọc, tab và điểm Quiz). Nút Xuất/Nhập JSON vẫn được giữ lại để sao lưu khi cần đổi máy.
+        Mọi thay đổi đều tự động lưu song song vào <strong>localStorage</strong> và <strong>IndexedDB</strong> trên trình duyệt (tự giữ nguyên vị trí thẻ, bộ lọc, tab và điểm Quiz/Gõ từ). Nút Xuất/Nhập JSON vẫn được giữ lại để sao lưu khi cần đổi máy.
       </p>
       <form id="addForm">
         <div class="form-grid">
@@ -534,6 +621,7 @@
   const STORAGE_STATUS = 'tadl_word_status_v2';
   const STORAGE_UI = 'tadl_ui_state_v2';
   const STORAGE_QUIZ = 'tadl_quiz_stats_v2';
+  const STORAGE_TYPE = 'tadl_type_stats_v1';
   const DB_NAME = 'tadl_cartoon_db_v1';
   const DB_STORE = 'kv_store';
 
@@ -607,13 +695,17 @@
   let wordStatus = safeParse(localStorage.getItem(STORAGE_STATUS) || '{}', {});
   let uiState = safeParse(localStorage.getItem(STORAGE_UI) || '{}', {});
   let quizStats = safeParse(localStorage.getItem(STORAGE_QUIZ) || '{}', {});
+  let typeStats = safeParse(localStorage.getItem(STORAGE_TYPE) || '{}', {});
 
   let allWords = [...DEFAULT_VOCAB, ...customWords];
   let filteredWords = [...allWords];
   let currentIndex = Number.isInteger(uiState.currentIndex) ? uiState.currentIndex : 0;
   let quizScore = Number(quizStats.score) || 0;
   let quizTotal = Number(quizStats.total) || 0;
+  let typeScore = Number(typeStats.score) || 0;
+  let typeTotal = Number(typeStats.total) || 0;
   let currentQuiz = null;
+  let typeHintLevel = 0;
 
   function saveUiState(extra = {}) {
     uiState = {
@@ -632,14 +724,17 @@
   function persistAllState(label = '💾 Đã tự động lưu') {
     saveUiState({ currentIndex });
     const q = { score: quizScore, total: quizTotal };
+    const t = { score: typeScore, total: typeTotal };
     try {
       localStorage.setItem(STORAGE_STATUS, JSON.stringify(wordStatus));
       localStorage.setItem(STORAGE_CUSTOM, JSON.stringify(customWords));
       localStorage.setItem(STORAGE_QUIZ, JSON.stringify(q));
+      localStorage.setItem(STORAGE_TYPE, JSON.stringify(t));
     } catch (_) {}
     idbSet('wordStatus', wordStatus);
     idbSet('customWords', customWords);
     idbSet('quizStats', q);
+    idbSet('typeStats', t);
     flashSaveBadge(label);
   }
 
@@ -688,6 +783,7 @@
     }
 
     renderFlashcard();
+    renderTypingCard();
     renderList();
     updateProgress();
     saveUiState({ currentIndex });
@@ -736,6 +832,125 @@
     document.getElementById('fcExVi').textContent = w.exampleVi || '';
     document.getElementById('cardCounter').textContent = `${currentIndex + 1} / ${filteredWords.length}`;
     saveUiState({ currentIndex });
+  }
+
+  // ==================== TYPING MODE LOGIC ====================
+  function cleanAnswer(str) {
+    return (str || '')
+      .replace(/\(.*?\)/g, '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+  }
+
+  function getAcceptedAnswers(rawWord) {
+    const cleaned = (rawWord || '').replace(/\(.*?\)/g, '').trim();
+    const parts = cleaned.split('/').map(s => cleanAnswer(s)).filter(Boolean);
+    const full = cleanAnswer(cleaned);
+    return [...new Set([full, ...parts])];
+  }
+
+  function renderTypingCard() {
+    const input = document.getElementById('typingInput');
+    const fb = document.getElementById('typeFeedback');
+    const hintBox = document.getElementById('typeHintBox');
+    typeHintLevel = 0;
+
+    if (input) {
+      input.value = '';
+      input.classList.remove('correct', 'wrong');
+      input.disabled = false;
+    }
+    if (fb) fb.style.display = 'none';
+    if (hintBox) { hintBox.style.display = 'none'; hintBox.textContent = ''; }
+
+    if (!filteredWords.length) {
+      document.getElementById('typeMeaning').textContent = 'Không tìm thấy từ nào phù hợp bộ lọc 😅';
+      document.getElementById('typeSubHint').textContent = '';
+      document.getElementById('typeCounter').textContent = '0 / 0';
+      return;
+    }
+
+    if (currentIndex >= filteredWords.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = filteredWords.length - 1;
+
+    const w = filteredWords[currentIndex];
+    const st = wordStatus[w.id];
+    document.getElementById('typeUnitBadge').textContent = w.unit + (st === 'MASTERED' ? ' ✅' : st === 'REVIEW' ? ' 🔁' : '');
+    document.getElementById('typePosBadge').textContent = w.pos || '—';
+    document.getElementById('typeMeaning').textContent = w.meaning;
+
+    let sub = [];
+    if (w.paraphrase && w.paraphrase !== '—') sub.push(`Gợi ý: ${w.paraphrase}`);
+    document.getElementById('typeSubHint').textContent = sub.join(' • ');
+    document.getElementById('typeCounter').textContent = `${currentIndex + 1} / ${filteredWords.length}`;
+    document.getElementById('typeScore').textContent = `Đúng: ${typeScore} / ${typeTotal}`;
+  }
+
+  function checkTypingAnswer() {
+    if (!filteredWords.length) return;
+    const w = filteredWords[currentIndex];
+    const input = document.getElementById('typingInput');
+    const fb = document.getElementById('typeFeedback');
+    const userVal = cleanAnswer(input.value);
+    if (!userVal) {
+      input.focus();
+      return;
+    }
+
+    const accepted = getAcceptedAnswers(w.word);
+    const isCorrect = accepted.includes(userVal);
+
+    typeTotal++;
+    fb.style.display = 'block';
+    input.classList.remove('correct', 'wrong');
+
+    if (isCorrect) {
+      typeScore++;
+      input.classList.add('correct');
+      fb.style.background = '#E7FFF7';
+      fb.innerHTML = `🎉 <strong>Chính xác!</strong> ${w.word} ${w.phonetic || ''}<br><em>${w.exampleEn || ''}</em>`;
+      speakWord(w.word);
+    } else {
+      input.classList.add('wrong');
+      fb.style.background = '#FFE8EE';
+      fb.innerHTML = `❌ <strong>Chưa chính xác!</strong> Đáp án đúng: <strong>${w.word}</strong> ${w.phonetic || ''}<br><em>Bạn đã gõ: "${input.value}"</em>`;
+    }
+
+    document.getElementById('typeScore').textContent = `Đúng: ${typeScore} / ${typeTotal}`;
+    persistAllState('💾 Đã lưu điểm Gõ từ');
+  }
+
+  function showTypingHint() {
+    if (!filteredWords.length) return;
+    const w = filteredWords[currentIndex];
+    const target = w.word.replace(/\(.*?\)/g, '').trim();
+    const hintBox = document.getElementById('typeHintBox');
+    typeHintLevel++;
+
+    const revealCount = Math.min(target.length, typeHintLevel * 2);
+    const masked = target
+      .split('')
+      .map((ch, idx) => (ch === ' ' || ch === '-' || ch === '/' || idx < revealCount) ? ch : '_')
+      .join(' ');
+
+    hintBox.style.display = 'block';
+    hintBox.textContent = `💡 Gợi ý (${revealCount}/${target.length}): ${masked} ${w.phonetic ? '  ' + w.phonetic : ''}`;
+    document.getElementById('typingInput').focus();
+  }
+
+  function revealTypingAnswer() {
+    if (!filteredWords.length) return;
+    const w = filteredWords[currentIndex];
+    const fb = document.getElementById('typeFeedback');
+    const input = document.getElementById('typingInput');
+    input.value = w.word.replace(/\(.*?\)/g, '').trim();
+    input.classList.remove('wrong');
+    input.classList.add('correct');
+    fb.style.display = 'block';
+    fb.style.background = '#EEF6FF';
+    fb.innerHTML = `👀 <strong>Đáp án:</strong> ${w.word} ${w.phonetic || ''}<br><em>${w.exampleEn || ''}</em>`;
+    speakWord(w.word);
   }
 
   // Web Speech API
@@ -872,11 +1087,15 @@
 
   function switchTab(name) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-    ['flashcard', 'quiz', 'list', 'add'].forEach(t => {
+    ['flashcard', 'typing', 'quiz', 'list', 'add'].forEach(t => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
     });
     document.getElementById('filterBar').classList.toggle('hidden', name === 'add');
     if (name === 'quiz' && !currentQuiz) generateQuiz();
+    if (name === 'typing') {
+      renderTypingCard();
+      setTimeout(() => document.getElementById('typingInput').focus(), 80);
+    }
     saveUiState({ activeTab: name });
   }
 
@@ -890,6 +1109,7 @@
     filteredWords = shuffle(filteredWords);
     currentIndex = 0;
     renderFlashcard();
+    renderTypingCard();
     renderList();
   });
 
@@ -921,6 +1141,28 @@
     updateProgress();
     renderFlashcard();
     renderList();
+  });
+
+  // Typing Mode Events
+  document.getElementById('typingForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    checkTypingAnswer();
+  });
+  document.getElementById('typeHintBtn').addEventListener('click', showTypingHint);
+  document.getElementById('typeSpeakBtn').addEventListener('click', () => {
+    if (filteredWords[currentIndex]) speakWord(filteredWords[currentIndex].word);
+  });
+  document.getElementById('typeRevealBtn').addEventListener('click', revealTypingAnswer);
+  document.getElementById('typeNextBtn').addEventListener('click', () => {
+    currentIndex++;
+    renderTypingCard();
+    saveUiState({ currentIndex });
+    document.getElementById('typingInput').focus();
+  });
+  document.getElementById('typeResetScoreBtn').addEventListener('click', () => {
+    typeScore = 0; typeTotal = 0;
+    document.getElementById('typeScore').textContent = 'Đúng: 0 / 0';
+    persistAllState('💾 Đã đặt lại điểm Gõ từ');
   });
 
   document.getElementById('quizNextBtn').addEventListener('click', generateQuiz);
@@ -985,7 +1227,8 @@
       wordStatus,
       customWords,
       uiState,
-      quizStats: { score: quizScore, total: quizTotal }
+      quizStats: { score: quizScore, total: quizTotal },
+      typeStats: { score: typeScore, total: typeTotal }
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1042,6 +1285,11 @@
           quizTotal = Math.max(quizTotal, Number(parsed.quizStats.total) || 0);
           document.getElementById('quizScore').textContent = `Điểm: ${quizScore} / ${quizTotal}`;
         }
+        if (parsed.typeStats && typeof parsed.typeStats === 'object') {
+          typeScore = Math.max(typeScore, Number(parsed.typeStats.score) || 0);
+          typeTotal = Math.max(typeTotal, Number(parsed.typeStats.total) || 0);
+          document.getElementById('typeScore').textContent = `Đúng: ${typeScore} / ${typeTotal}`;
+        }
 
         allWords = [...DEFAULT_VOCAB, ...customWords];
         persistAllState('💾 Đã nhập & lưu JSON');
@@ -1071,6 +1319,7 @@
     persistAllState('💾 Đã reset trạng thái');
     updateProgress();
     renderFlashcard();
+    renderTypingCard();
     renderList();
     alert('✅ Đã reset trạng thái học. Các từ tự thêm vẫn được giữ nguyên.');
   }
@@ -1096,7 +1345,7 @@
   window.addEventListener('storage', (e) => {
     if (e.key === STORAGE_STATUS && e.newValue) {
       wordStatus = safeParse(e.newValue, wordStatus);
-      updateProgress(); renderFlashcard(); renderList();
+      updateProgress(); renderFlashcard(); renderTypingCard(); renderList();
     }
     if (e.key === STORAGE_CUSTOM && e.newValue) {
       customWords = safeParse(e.newValue, customWords);
@@ -1109,15 +1358,22 @@
       quizTotal = Number(q.total) || 0;
       document.getElementById('quizScore').textContent = `Điểm: ${quizScore} / ${quizTotal}`;
     }
+    if (e.key === STORAGE_TYPE && e.newValue) {
+      const t = safeParse(e.newValue, { score: typeScore, total: typeTotal });
+      typeScore = Number(t.score) || 0;
+      typeTotal = Number(t.total) || 0;
+      document.getElementById('typeScore').textContent = `Đúng: ${typeScore} / ${typeTotal}`;
+    }
   });
 
   // Khởi tạo & khôi phục dữ liệu từ localStorage + IndexedDB
   async function hydrateAndBoot() {
-    const [idbStatus, idbCustom, idbUi, idbQuiz] = await Promise.all([
+    const [idbStatus, idbCustom, idbUi, idbQuiz, idbType] = await Promise.all([
       idbGet('wordStatus'),
       idbGet('customWords'),
       idbGet('uiState'),
-      idbGet('quizStats')
+      idbGet('quizStats'),
+      idbGet('typeStats')
     ]);
 
     if (Object.keys(wordStatus).length === 0 && idbStatus) wordStatus = idbStatus;
@@ -1127,8 +1383,13 @@
       quizScore = Number(idbQuiz.score) || 0;
       quizTotal = Number(idbQuiz.total) || 0;
     }
+    if (typeTotal === 0 && idbType) {
+      typeScore = Number(idbType.score) || 0;
+      typeTotal = Number(idbType.total) || 0;
+    }
 
     document.getElementById('quizScore').textContent = `Điểm: ${quizScore} / ${quizTotal}`;
+    document.getElementById('typeScore').textContent = `Đúng: ${typeScore} / ${typeTotal}`;
     allWords = [...DEFAULT_VOCAB, ...customWords];
 
     initFilters();
@@ -1141,7 +1402,7 @@
     currentIndex = Number.isInteger(uiState.currentIndex) ? uiState.currentIndex : 0;
     applyFilters({ preserveIndex: true });
 
-    if (uiState.activeTab && ['flashcard', 'quiz', 'list', 'add'].includes(uiState.activeTab)) {
+    if (uiState.activeTab && ['flashcard', 'typing', 'quiz', 'list', 'add'].includes(uiState.activeTab)) {
       switchTab(uiState.activeTab);
     }
   }
